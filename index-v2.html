@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<!--
+  Happy Extensions — single-file product site
+  ──────────────────────────────────────────
+  HERO / GALLERY IMAGE CONFIG:
+  Replace hero-1.png ... hero-4.png in this folder,
+  or edit HERO_IMAGES near the top of the script.
+  Missing images fall back to generated monochrome placeholders.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Happy Extensions — anime-inspired browser tools built for privacy and documentation. Featuring Clean Sweep and Screen Shark.">
+<title>Happy Extensions — Browser Tools, Anime Precision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
+<script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://unpkg.com/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<style>
+:root{
+  --bg:#05060a;
+  --bg-2:#0a0c14;
+  --text:#f4f5f7;
+  --muted:#a4a9b3;
+  --line:rgba(255,255,255,.08);
+  --glass:rgba(255,255,255,.045);
+  --accent:#e7e9ee;
+  --accent-2:#bfc5d0;
+  --accent-3:#8f97a5;
+  --radius:18px;
+  --font-display:"ZCOOL XiaoWei","Noto Serif JP",serif;
+  --font-body:"Noto Sans JP",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--font-body);font-weight:300;line-height:1.6;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--accent);color:#031018}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em}
+
+/* ── nav ─────────────────────────── */
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem clamp(1.25rem,4vw,3rem);
+  transition:background .45s ease,border-color .45s ease,backdrop-filter .45s ease,padding .45s ease;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{
+  background:rgba(5,6,10,.6);
+  backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border-color:var(--line);
+  padding-block:.75rem;
+}
+.nav-logo{display:flex;align-items:center;gap:.7rem}
+.nav-logo img{width:180px;max-width:45vw;height:auto;opacity:.9;filter:grayscale(1) invert(1) brightness(1.35) contrast(1.05);}
+.nav-links{display:flex;gap:2.2rem;list-style:none}
+.nav-links a{font-size:.85rem;color:var(--muted);letter-spacing:.05em;transition:color .3s}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--text)}
+.nav-cta{
+  font-size:.82rem;font-weight:500;padding:.55rem 1.15rem;border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.08));
+  border:1px solid rgba(255,255,255,.3);color:var(--text);
+  transition:box-shadow .3s,transform .3s;
+}
+.nav-cta:hover{box-shadow:0 0 24px rgba(255,255,255,.2);transform:translateY(-1px)}
+@media (max-width:720px){.nav-links{display:none}}
+
+/* ── hero ────────────────────────── */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden}
+.hero-slides{position:absolute;inset:0;z-index:0}
+.hero-slide{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity 1.8s ease;
+  filter:invert(1) grayscale(1) brightness(.8) contrast(1.05);
+  transform:scale(1.06);will-change:opacity,transform;
+}
+.hero-slide.active{opacity:1;animation:kenburns 12s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1.06) translate3d(0,0,0)}to{transform:scale(1.14) translate3d(-1.5%,1%,0)}}
+.hero-vignette{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 100%,rgba(5,6,10,.95) 0%,transparent 55%),
+    radial-gradient(90% 70% at 50% 0%,rgba(5,6,10,.8) 0%,transparent 60%),
+    linear-gradient(180deg,rgba(5,6,10,.35),rgba(5,6,10,.15) 40%,rgba(5,6,10,.9));
+}
+#hero-3d{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hero-inner{
+  position:relative;z-index:3;width:min(1200px,92vw);margin-inline:auto;
+  transform-style:preserve-3d;will-change:transform;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);
+  border:1px solid rgba(110,231,255,.3);border-radius:999px;padding:.45rem 1.1rem;
+  background:rgba(110,231,255,.06);backdrop-filter:blur(8px);
+}
+.hero-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hero h1{
+  margin-top:1.6rem;font-size:clamp(2.8rem,7.5vw,6.2rem);line-height:1.02;font-weight:700;
+  background:linear-gradient(115deg,#fff 30%,rgba(255,255,255,.7) 60%,var(--accent) 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{margin-top:1.4rem;max-width:34rem;font-size:clamp(1rem,1.6vw,1.2rem);color:var(--muted)}
+.hero-actions{margin-top:2.6rem;display:flex;flex-wrap:wrap;gap:1rem}
+.btn{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-family:var(--font-display);font-weight:500;font-size:.95rem;
+  padding:.9rem 1.9rem;border-radius:999px;cursor:pointer;border:1px solid transparent;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s;
+}
+.btn-primary{
+  color:#111;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 8px 32px rgba(255,255,255,.16);
+}
+.btn-primary:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 14px 44px rgba(255,255,255,.24)}
+.btn-ghost{
+  color:var(--text);background:var(--glass);border-color:var(--line);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.btn-ghost:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.25);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.hero-scroll{
+  position:absolute;left:50%;bottom:2rem;translate:-50% 0;z-index:3;
+  font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:.6rem;
+}
+.hero-scroll::after{content:"";width:1px;height:44px;background:linear-gradient(var(--accent),transparent);animation:drip 2s infinite}
+@keyframes drip{from{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1)}to{transform:scaleY(0);transform-origin:bottom}}
+
+/* ── scroll spinner ─────────────── */
+.scroll-spinner{
+  position:fixed;
+  right:clamp(.9rem,2vw,1.5rem);
+  bottom:clamp(.9rem,2vw,1.5rem);
+  width:clamp(96px,10vw,132px);
+  aspect-ratio:1;
+  z-index:260;
+  pointer-events:none;
+  display:grid;
+  place-items:center;
+  transform:translate3d(0,0,0);
+  opacity:var(--spinner-opacity,0);
+}
+.scroll-spinner::before{
+  content:"";
+  position:absolute;
+  inset:10%;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22) 0%,rgba(255,255,255,.12) 24%,rgba(255,255,255,.05) 48%,transparent 72%);
+  opacity:calc(var(--spinner-opacity,0) * var(--spinner-halo-opacity,1));
+  transform:scale(var(--spinner-halo-scale,.72));
+  filter:blur(1px);
+  transition:opacity .08s linear,transform .08s linear;
+}
+.scroll-spinner::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.08) 0%,rgba(255,255,255,.03) 38%,transparent 70%);
+  opacity:.55;
+}
+.scroll-spinner img{
+  position:relative;
+  width:78%;
+  height:78%;
+  object-fit:contain;
+  transform:rotate(var(--spinner-rotation,0deg));
+  transform-origin:50% 50%;
+  transition:transform .06s linear;
+  opacity:var(--spinner-opacity,0);
+  filter:invert(1) brightness(1.14) contrast(1.06) drop-shadow(0 10px 24px rgba(0,0,0,.42));
+}
+.scroll-spinner .spinner-label{
+  position:absolute;
+  inset:auto 0 -1.35rem 0;
+  text-align:center;
+  font-size:.62rem;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--muted);
+  opacity:calc(var(--spinner-opacity,0) * .85);
+}
+/* ── shared section chrome ───────── */
+section{position:relative}
+.section{padding:clamp(5rem,10vw,9rem) clamp(1.25rem,4vw,3rem)}
+.wrap{width:min(1200px,100%);margin-inline:auto}
+.sec-label{font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
+.sec-title{margin-top:.9rem;font-size:clamp(2rem,4.5vw,3.4rem);line-height:1.08}
+.sec-lede{margin-top:1.1rem;max-width:38rem;color:var(--muted);font-size:1.05rem}
+.reveal{opacity:0;transform:translateY(42px);will-change:transform,opacity}
+
+.section-visual{padding:clamp(2rem,3vw,2.8rem) clamp(1.25rem,4vw,3rem) clamp(2.2rem,4vw,3.2rem)}
+.section-visual .sec-title,
+.section-visual .sec-lede{display:none}
+
+.section-tracks{padding:clamp(2.1rem,4vw,3rem) clamp(1.25rem,4vw,3rem) clamp(4rem,7vw,5.5rem)}
+
+/* ── shader divider ──────────────── */
+.divider{height:clamp(200px,32vw,340px);position:relative;overflow:hidden}
+.divider canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* ── feature cards ───────────────── */
+.cards{margin-top:3.5rem;display:grid;gap:1.4rem;grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}
+.card{
+  position:relative;padding:2rem 1.8rem;border-radius:var(--radius);
+  background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border:1px solid var(--line);overflow:hidden;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .45s,box-shadow .45s;
+}
+.card::before{
+  content:"";position:absolute;inset:0;opacity:0;transition:opacity .45s;pointer-events:none;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.12),transparent 65%);
+}
+.card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.card:hover::before{opacity:1}
+.card-icon{
+  width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;
+  background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.08));
+  border:1px solid rgba(255,255,255,.2);
+}
+.card h3{margin-top:1.3rem;font-size:1.18rem}
+.card p{margin-top:.6rem;font-size:.92rem;color:var(--muted)}
+
+/* ── product strips ─────────────── */
+#products{position:relative;overflow:hidden}
+#feature-3d{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.9;
+}
+#products .wrap{position:relative;z-index:1}
+.product-grid{margin-top:3.5rem;display:grid;gap:1.6rem;grid-template-columns:repeat(2,minmax(280px,1fr))}
+@media (max-width:980px){.product-grid{grid-template-columns:1fr}}
+.product-card{position:relative;padding:2rem;border-radius:calc(var(--radius) + 4px);border:1px solid var(--line);background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015));overflow:hidden}
+.product-tag{display:inline-block;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:.25rem .55rem;border-radius:999px}
+.product-card h3{font-size:clamp(1.4rem,3.1vw,2.1rem);margin-top:.9rem}
+.product-card p{color:var(--muted);margin-top:.75rem;max-width:35rem}
+.product-card ul{margin-top:1rem;list-style:none;display:grid;gap:.5rem}
+.product-card li{font-size:.95rem;color:#dfe2e8;position:relative;padding-left:1.2rem}
+.product-card li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent-2);position:absolute;left:0;top:.58rem}
+.product-links{margin-top:1.1rem;display:flex;gap:.75rem;flex-wrap:wrap}
+.demo-link{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:.55rem .95rem;border-radius:999px;
+  border:1px solid rgba(255,255,255,.24);
+  background:rgba(255,255,255,.08);
+  color:#f3f4f7;font-size:.82rem;font-weight:600;letter-spacing:.03em;
+  transition:border-color .25s,background .25s,transform .25s;
+}
+.demo-link:hover{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.14);transform:translateY(-1px)}
+
+.demo-link.secondary{background:rgba(255,255,255,.03)}
+
+/* ── modals ─────────────────────── */
+.modal{
+  position:fixed;inset:0;z-index:300;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(4,6,12,.78);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  padding:1.2rem;
+}
+.modal.open{display:flex}
+.modal-panel{
+  width:min(1040px,96vw);
+  max-height:92vh;
+  background:#0d111d;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 28px 80px rgba(0,0,0,.55);
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.1rem;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.modal-head h3{font-size:1rem;letter-spacing:.04em}
+.modal-close{
+  border:1px solid rgba(255,255,255,.2);
+  color:#fff;background:rgba(255,255,255,.06);
+  border-radius:10px;padding:.45rem .75rem;
+  cursor:pointer;font-size:.82rem;
+}
+.modal-close:hover{background:rgba(255,255,255,.12)}
+.modal-body{padding:1rem;max-height:calc(92vh - 70px);overflow:auto}
+.demo-video{width:100%;border-radius:14px;display:block;background:#000}
+
+.clickthrough-wrap{display:grid;gap:1rem}
+.clickthrough-stage{
+  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(170deg,#12192b,#0a0f1a 60%,#0a0c14);
+  border-radius:14px;padding:1.1rem;
+}
+.step-kicker{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-2)}
+.step-title{margin-top:.45rem;font-size:1.15rem;font-weight:700}
+.step-copy{margin-top:.5rem;color:var(--muted)}
+.step-evidence{margin-top:.7rem;color:#9aa2b4;font-size:.8rem;letter-spacing:.03em}
+
+.walk-grid{display:grid;gap:1rem;grid-template-columns:minmax(230px,290px) minmax(0,1fr);margin-top:.9rem}
+@media (max-width:980px){.walk-grid{grid-template-columns:1fr}}
+
+.walk-meta{
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:12px;
+  background:rgba(7,11,21,.8);
+  padding:.9rem;
+}
+
+.walk-shell{
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:12px;
+  background:#090d17;
+  padding:.8rem;
+}
+
+.sim-frames{display:grid;grid-template-columns:minmax(240px,330px) minmax(0,1fr);gap:.75rem}
+@media (max-width:900px){.sim-frames{grid-template-columns:1fr}}
+
+.sim-window{
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:12px;
+  overflow:hidden;
+  background:#0e1320;
+  transition:border-color .25s,box-shadow .25s,opacity .25s;
+  opacity:.65;
+}
+.sim-window.active{
+  opacity:1;
+  border-color:rgba(255,255,255,.42);
+  box-shadow:0 0 0 1px rgba(255,255,255,.2),0 18px 45px rgba(0,0,0,.45);
+}
+
+.sim-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.52rem .62rem;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#d3d8e3;
+}
+
+.sim-popup-body{padding:.68rem}
+.sim-brand{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#c4ccdc}
+.sim-app{margin-top:.2rem;font-size:.98rem;font-weight:700}
+.sim-tag{font-size:.72rem;color:#aeb6c6}
+
+.sim-button{
+  width:100%;margin-top:.6rem;border-radius:10px;padding:.54rem .72rem;
+  border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.09);color:#fff;
+  font-size:.8rem;font-weight:600;cursor:pointer;
+}
+.sim-button:hover{background:rgba(255,255,255,.14)}
+.sim-button[disabled]{opacity:.6;cursor:not-allowed}
+
+.sim-section{margin-top:.72rem}
+.sim-label{font-size:.64rem;letter-spacing:.15em;text-transform:uppercase;color:#a9b2c4}
+.sim-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;margin-top:.42rem}
+.sim-pill{
+  border-radius:999px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.02);color:#e2e8f3;font-size:.68rem;padding:.28rem .2rem;cursor:pointer;
+}
+.sim-pill.active{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.45)}
+
+.sim-overview{margin-top:.45rem;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:.44rem .5rem;background:rgba(255,255,255,.02)}
+.sim-row{display:flex;justify-content:space-between;gap:.55rem;font-size:.71rem;color:#cad2df;padding:.2rem 0}
+.sim-row .value{color:#fff;font-weight:600}
+
+.sim-links{display:flex;justify-content:center;gap:.4rem;font-size:.66rem;color:#9ea7bb;margin-top:.48rem}
+
+.sim-toolbar{display:flex;justify-content:space-between;gap:.55rem;flex-wrap:wrap;padding:.58rem .62rem;border-bottom:1px solid rgba(255,255,255,.09)}
+.sim-tools{display:flex;gap:.34rem;flex-wrap:wrap}
+.sim-tool{
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.03);color:#e6ebf4;
+  border-radius:8px;padding:.28rem .42rem;font-size:.66rem;cursor:pointer;
+}
+.sim-tool.danger{border-color:rgba(255,130,130,.45);color:#ffdada}
+.sim-search{
+  border:1px solid rgba(255,255,255,.17);border-radius:8px;background:#0a0e16;color:#dde4f2;
+  padding:.28rem .44rem;font-size:.66rem;min-width:120px;
+}
+
+.sim-status{padding:.45rem .62rem;font-size:.68rem;color:#c4cbdb}
+.sim-status.hidden{display:none}
+
+.sim-table{padding:0 .62rem .6rem}
+.sim-table table{width:100%;border-collapse:collapse;font-size:.66rem}
+.sim-table th,.sim-table td{padding:.34rem .26rem;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;color:#d9deea}
+.sim-table th{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:#9ea7bc}
+
+.sim-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.34rem;padding:.42rem .62rem .58rem}
+.sim-stat{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:.28rem .34rem;background:rgba(255,255,255,.03)}
+.sim-stat .k{display:block;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:#9ca5ba}
+.sim-stat .v{display:block;font-size:.75rem;margin-top:.1rem;font-weight:700;color:#fff}
+
+.sim-focus{outline:1px solid rgba(255,255,255,.45);box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+
+.step-actions{display:flex;gap:.7rem;justify-content:flex-end;margin-top:.8rem}
+.step-nav{
+  border-radius:10px;padding:.5rem .8rem;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.06);color:#fff;cursor:pointer;
+}
+.step-nav[disabled]{opacity:.4;cursor:not-allowed}
+
+/* ── audience tracks strip ──────── */
+
+.fit-grid{margin-top:2rem;display:grid;gap:1.2rem;grid-template-columns:repeat(2,minmax(280px,1fr))}
+@media (max-width:900px){.fit-grid{grid-template-columns:1fr}}
+.fit-card{padding:1.25rem 1.2rem;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.fit-card h3{font-size:1rem;letter-spacing:.04em}
+.fit-card p{margin-top:.5rem;color:var(--muted);font-size:.92rem}
+.fit-card ul{margin-top:.8rem;list-style:none;display:grid;gap:.4rem}
+.fit-card li{color:#dfe2e8;font-size:.9rem;position:relative;padding-left:1rem}
+.fit-card li::before{content:"";position:absolute;left:0;top:.55rem;width:5px;height:5px;border-radius:50%;background:var(--accent-2)}
+
+/* ── gallery ─────────────────────── */
+.gallery{margin-top:.9rem;display:grid;gap:.8rem;grid-template-columns:repeat(4,1fr)}
+@media (max-width:980px){.gallery{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.gallery{grid-template-columns:1fr}}
+.tile{
+  position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/8.5;
+  border:1px solid var(--line);background:var(--bg-2);
+  transition:opacity .35s ease,border-color .35s ease;
+  opacity:.55;
+}
+.tile img{
+  width:100%;height:100%;object-fit:cover;
+  filter:grayscale(1) contrast(1.02) brightness(.86);
+  transform:none;
+  transition:filter .45s ease;
+}
+.tile:hover{opacity:.85;border-color:rgba(255,255,255,.18)}
+.tile:hover img{filter:grayscale(1) contrast(1.05) brightness(.96)}
+.tile figcaption{
+  display:none;
+}
+
+/* ── tracks section chrome ───────── */
+.field-sec{background:var(--bg-2)}
+
+/* ── CTA / footer ────────────────── */
+.cta-panel{
+  margin-top:0;padding:clamp(3rem,7vw,5.5rem);text-align:center;border-radius:calc(var(--radius) + 8px);
+  border:1px solid rgba(255,255,255,.24);position:relative;overflow:hidden;
+  background:
+    radial-gradient(60% 120% at 50% 0%,rgba(255,255,255,.12),transparent 60%),
+    radial-gradient(50% 100% at 80% 100%,rgba(255,255,255,.08),transparent 60%),
+    linear-gradient(165deg,rgba(255,255,255,.05),rgba(255,255,255,.01));
+}
+.cta-panel h2{font-size:clamp(2rem,4.5vw,3.2rem)}
+.cta-panel p{margin:1rem auto 2.2rem;max-width:32rem;color:var(--muted)}
+footer{padding:2.6rem clamp(1.25rem,4vw,3rem);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;color:var(--muted);font-size:.82rem}
+footer nav{display:flex;gap:1.6rem}
+footer a:hover{color:var(--text)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<header class="nav" id="nav" aria-label="Primary navigation">
+  <a class="nav-logo" href="#top" aria-label="Happy Extensions home"><img src="logo-transparent.png" alt="Happy Extensions logo" loading="eager" decoding="async"></a>
+  <nav aria-label="Section links">
+    <ul class="nav-links">
+      <li><a href="#products">Products</a></li>
+      <li><a href="#tracks">Use Cases</a></li>
+      <li><a href="#security">Privacy</a></li>
+    </ul>
+  </nav>
+  <a class="nav-cta" href="#products">View Products</a>
+</header>
+
+<!-- ══ HERO ══ -->
+<section class="hero" id="top" aria-label="Hero">
+  <div class="hero-slides" id="hero-slides" aria-hidden="true"></div>
+  <div class="hero-vignette"></div>
+  <canvas id="hero-3d" aria-hidden="true"></canvas>
+  <div class="hero-inner" id="hero-inner">
+    <span class="hero-eyebrow">拡張 · Browser Extensions Team · 2026</span>
+    <h1>Happy Extensions.<br>Sharp tools, clean trails.</h1>
+    <p class="hero-sub">Two focused products for modern browsing: Clean Sweep keeps your history and cookies under control, and Screen Shark turns complex click-paths into clean, shareable walkthroughs.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#products" role="button">Explore Products</a>
+      <a class="btn btn-ghost" href="#tracks" role="button">See Use Cases ↗</a>
+    </div>
+  </div>
+  <div class="hero-scroll" aria-hidden="true">Scroll</div>
+</section>
+
+<!-- ══ SHADER DIVIDER ══ -->
+<div class="divider" aria-hidden="true"><canvas id="shader-canvas"></canvas></div>
+
+<!-- ══ PRODUCTS ══ -->
+<section class="section" id="products" aria-labelledby="products-title">
+  <canvas id="feature-3d" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="sec-label reveal">01 — 製品 Product Line</span>
+    <h2 class="sec-title reveal" id="products-title">Two extensions.<br>Zero fluff.</h2>
+    <p class="sec-lede reveal">Built for speed, control, and clarity. Each product solves a different high-friction browser problem exceptionally well.</p>
+    <div class="product-grid">
+      <article class="product-card reveal" id="security">
+        <span class="product-tag">Extension</span>
+        <h3>Clean Sweep</h3>
+        <p>Intelligent history management with one-tap cleanup, scheduled sweeps, and deep cookie controls when you need a true reset.</p>
+        <ul>
+          <li>Clean Now for instant browser cleanup</li>
+          <li>Flexible schedule presets from minutes to monthly</li>
+          <li>Cookie Manager plus aggressive "Nuclear" clear mode</li>
+        </ul>
+        <div class="product-links">
+          <button class="demo-link secondary" type="button" data-open="clickthrough-modal">Try Click-Through</button>
+        </div>
+      </article>
+      <article class="product-card reveal">
+        <span class="product-tag">Web App</span>
+        <h3>Screen Shark</h3>
+        <p>A click-through recorder for web flows that captures each action in sequence so docs, QA reproduction, and handoffs are effortless.</p>
+        <ul>
+          <li>Record step-by-step paths directly in-browser</li>
+          <li>Turn captured flows into clear operational documentation</li>
+          <li>Perfect for product demos, onboarding, and support</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TRACKS ══ -->
+<section class="section section-tracks field-sec" id="tracks" aria-labelledby="tracks-title">
+  <div class="wrap">
+    <span class="sec-label reveal">02 — 活 Use Cases</span>
+    <h2 class="sec-title reveal" id="tracks-title">Choose your tool. Move faster.</h2>
+    <p class="sec-lede reveal">No bundle pitch. No forced stack. Just two highly focused products for two very different browser jobs.</p>
+    <div class="fit-grid reveal" aria-label="Best fit audience examples">
+      <article class="fit-card">
+        <h3>Clean Sweep · Privacy Control</h3>
+        <p>For users who want browser data hygiene handled fast and reliably.</p>
+        <ul>
+          <li>One-click clean action</li>
+          <li>Scheduled cleaning windows</li>
+          <li>Deep cookie purge options</li>
+        </ul>
+      </article>
+      <article class="fit-card">
+        <h3>Screen Shark · Workflow Capture</h3>
+        <p>For teams and creators who need to explain web actions clearly.</p>
+        <ul>
+          <li>Capture click paths step-by-step</li>
+          <li>Turn flows into reusable docs</li>
+          <li>Accelerate support and onboarding</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<section class="section" id="cta" aria-labelledby="cta-title">
+  <div class="wrap">
+    <div class="cta-panel reveal">
+      <h2 id="cta-title">Happy Extensions</h2>
+      <p>Fast, focused browser tooling for privacy and workflow clarity.</p>
+      <a class="btn btn-primary" href="#top" role="button">Back to Top ↑</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Happy Extensions — monochrome anime browser tooling.</span>
+  <nav aria-label="Footer links">
+    <a href="#products">Products</a><a href="#tracks">Use Cases</a><a href="#" data-open="clickthrough-modal">Click-Through</a>
+  </nav>
+</footer>
+
+<div class="scroll-spinner" id="scroll-spinner" aria-hidden="true">
+  <img src="spinner.png" alt="">
+  <span class="spinner-label">Scroll</span>
+</div>
+
+<!-- ══ CLICK-THROUGH MODAL ══ -->
+<div class="modal" id="clickthrough-modal" aria-hidden="true" role="dialog" aria-labelledby="click-modal-title">
+  <div class="modal-panel" role="document">
+    <div class="modal-head">
+      <h3 id="click-modal-title">Clean Sweep Click-Through</h3>
+      <button class="modal-close" type="button" data-close-modal>Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="clickthrough-wrap">
+        <div class="clickthrough-stage">
+          <div class="walk-grid">
+            <aside class="walk-meta">
+              <div class="step-kicker" id="step-kicker">Step 1 of 5</div>
+              <div class="step-title" id="step-title"></div>
+              <p class="step-copy" id="step-copy"></p>
+              <div class="step-evidence" id="step-evidence"></div>
+            </aside>
+            <div class="walk-shell">
+              <div class="sim-frames">
+                <section class="sim-window active" id="sim-popup-window" aria-label="Clean Sweep popup simulator">
+                  <div class="sim-topbar">
+                    <span>Clean Sweep Popup</span>
+                    <span>popup/popup.html</span>
+                  </div>
+                  <div class="sim-popup-body">
+                    <div class="sim-brand">CLEAN SWEEP</div>
+                    <div class="sim-app">Everriculum</div>
+                    <div class="sim-tag">Intelligent History Management</div>
+
+                    <button class="sim-button" id="sim-clean-button" type="button">Clean Now</button>
+
+                    <div class="sim-section">
+                      <div class="sim-label">Schedule</div>
+                      <div class="sim-pills" id="sim-frequency-pills">
+                        <button class="sim-pill active" data-index="0" type="button">Off</button>
+                        <button class="sim-pill" data-index="1" type="button">1m</button>
+                        <button class="sim-pill" data-index="2" type="button">5m</button>
+                        <button class="sim-pill" data-index="3" type="button">1h</button>
+                        <button class="sim-pill" data-index="4" type="button">1d</button>
+                        <button class="sim-pill" data-index="5" type="button">1w</button>
+                        <button class="sim-pill" data-index="6" type="button">1mo</button>
+                      </div>
+                    </div>
+
+                    <div class="sim-section">
+                      <div class="sim-label">Overview</div>
+                      <div class="sim-overview">
+                        <div class="sim-row"><span>Last Cleaned</span><span class="value" id="sim-last-cleaned">Never</span></div>
+                        <div class="sim-row"><span>Next Scheduled</span><span class="value" id="sim-next-scheduled">Not Set</span></div>
+                        <div class="sim-row"><span>Items Purged</span><span class="value" id="sim-total-deleted">0</span></div>
+                      </div>
+                    </div>
+
+                    <button class="sim-button" id="sim-view-cookies" type="button">View Cookies</button>
+                    <div class="sim-links"><span>Activity Log</span><span>·</span><span>Terms &amp; Privacy</span></div>
+                  </div>
+                </section>
+
+                <section class="sim-window" id="sim-cookies-window" aria-label="Cookie manager simulator">
+                  <div class="sim-topbar">
+                    <span>Cookie Manager</span>
+                    <span>cookies/cookies.html</span>
+                  </div>
+                  <div class="sim-toolbar">
+                    <div class="sim-tools">
+                      <button class="sim-tool" type="button">Select All</button>
+                      <button class="sim-tool" type="button">Select None</button>
+                      <button class="sim-tool danger" id="sim-delete-selected" type="button">Delete Selected</button>
+                    </div>
+                    <div class="sim-tools">
+                      <button class="sim-tool" type="button">Refresh</button>
+                      <button class="sim-tool" type="button">Diagnostics</button>
+                      <input class="sim-search" value="auth" readonly>
+                    </div>
+                  </div>
+
+                  <div class="sim-status hidden" id="sim-cookie-status"></div>
+
+                  <div class="sim-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Domain</th>
+                          <th>Secure</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>sessionid</td>
+                          <td>.example.com</td>
+                          <td>true</td>
+                          <td>Delete</td>
+                        </tr>
+                        <tr>
+                          <td>auth</td>
+                          <td>.example.com</td>
+                          <td>true</td>
+                          <td>Delete</td>
+                        </tr>
+                        <tr>
+                          <td>prefs</td>
+                          <td>.news.site</td>
+                          <td>false</td>
+                          <td>Delete</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="sim-stats" id="sim-deletion-stats">
+                    <div class="sim-stat"><span class="k">Attempted</span><span class="v" id="sim-stat-attempted">0</span></div>
+                    <div class="sim-stat"><span class="k">Succeeded</span><span class="v" id="sim-stat-succeeded">0</span></div>
+                    <div class="sim-stat"><span class="k">Failed</span><span class="v" id="sim-stat-failed">0</span></div>
+                    <div class="sim-stat"><span class="k">Retried</span><span class="v" id="sim-stat-retried">0</span></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button class="step-nav" id="step-prev" type="button">Previous</button>
+            <button class="step-nav" id="step-next" type="button">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ══════════════════════════════════════════════════════════
+  IMAGE CONFIG — anime panel assets used for hero/gallery.
+  Files live in the same folder as this HTML file.
+  ══════════════════════════════════════════════════════════ */
+const HERO_IMAGES = [
+  { src: 'hero-2.png', title: 'Manga Atmosphere Panel 01', caption: 'Panel 01' },
+  { src: 'hero-1.png', title: 'Manga Atmosphere Panel 02', caption: 'Panel 02' },
+  { src: 'hero-3.png', title: 'Manga Atmosphere Panel 03', caption: 'Panel 03' },
+  { src: 'hero-4.png', title: 'Manga Atmosphere Panel 04', caption: 'Panel 04' },
+];
+
+/* Fallback: generated monochrome "ink wash" placeholder if a file is missing */
+function placeholder(seed) {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0d0f16'; g.fillRect(0, 0, c.width, c.height);
+  let s = seed * 9301 + 49297;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 90; i++) {
+    const x = rnd() * c.width, y = rnd() * c.height, r = 40 + rnd() * 260;
+    const grad = g.createRadialGradient(x, y, 0, x, y, r);
+    const v = Math.floor(30 + rnd() * 120);
+    grad.addColorStop(0, `rgba(${v},${v},${v},${0.05 + rnd() * 0.12})`);
+    grad.addColorStop(1, 'transparent');
+    g.fillStyle = grad; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1.5;
+  for (let i = 0; i < 60; i++) { // speed lines
+    const y = rnd() * c.height;
+    g.beginPath(); g.moveTo(rnd() * c.width, y);
+    g.quadraticCurveTo(c.width * .5, y - 60 + rnd() * 120, rnd() * c.width, y + rnd() * 40 - 20);
+    g.stroke();
+  }
+  return c.toDataURL('image/png');
+}
+
+const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pointer = { x: 0, y: 0, px: 0, py: 0 }; // normalized -1..1
+addEventListener('pointermove', e => {
+  pointer.x = (e.clientX / innerWidth) * 2 - 1;
+  pointer.y = (e.clientY / innerHeight) * 2 - 1;
+}, { passive: true });
+
+/* ── scroll spinner effect ──────────────────────────────── */
+const scrollSpinner = document.getElementById('scroll-spinner');
+if (scrollSpinner) {
+  const spinnerState = {
+    lastY: window.scrollY,
+    rotation: 0,
+    opacity: 0,
+    haloScale: .72,
+    haloOpacity: 1,
+    targetScale: .72,
+    targetOpacity: 0,
+  };
+
+  let spinnerFrame = 0;
+  let wheelDelta = 0;
+
+  function renderSpinner() {
+    spinnerFrame = 0;
+    spinnerState.rotation += 0;
+
+    spinnerState.haloScale += (spinnerState.targetScale - spinnerState.haloScale) * 0.14;
+    spinnerState.opacity += (spinnerState.targetOpacity - spinnerState.opacity) * 0.14;
+
+    scrollSpinner.style.setProperty('--spinner-rotation', `${spinnerState.rotation}deg`);
+    scrollSpinner.style.setProperty('--spinner-halo-scale', spinnerState.haloScale.toFixed(3));
+    scrollSpinner.style.setProperty('--spinner-opacity', spinnerState.opacity.toFixed(3));
+
+    const scaleClose = Math.abs(spinnerState.targetScale - spinnerState.haloScale) > 0.002;
+    const opacityClose = Math.abs(spinnerState.targetOpacity - spinnerState.opacity) > 0.002;
+    if (scaleClose || opacityClose) {
+      spinnerFrame = requestAnimationFrame(renderSpinner);
+    }
+  }
+
+  function kickSpinner() {
+    const currentY = window.scrollY;
+    const delta = currentY - spinnerState.lastY;
+    spinnerState.lastY = currentY;
+
+    const inputDelta = wheelDelta || delta;
+    wheelDelta = 0;
+
+    const magnitude = Math.min(Math.abs(inputDelta), 120);
+    const normalized = magnitude / 120;
+    const direction = inputDelta >= 0 ? 1 : -1;
+    const rotationGain = prefersReduced ? 0.65 : 1.25;
+    const scaleBoost = prefersReduced ? 0.2 : 0.45;
+    const opacityBoost = prefersReduced ? 0.08 : 0.18;
+    const opacityStep = normalized * opacityBoost;
+
+    if (inputDelta !== 0) {
+      spinnerState.rotation += inputDelta * rotationGain;
+      spinnerState.targetScale = 0.72 + normalized * scaleBoost;
+      spinnerState.targetOpacity = Math.max(0, Math.min(1, spinnerState.opacity + (direction > 0 ? opacityStep : -opacityStep)));
+      spinnerState.targetScale += direction < 0 ? 0.03 : 0;
+    }
+
+    if (!spinnerFrame) spinnerFrame = requestAnimationFrame(renderSpinner);
+  }
+
+  scrollSpinner.style.setProperty('--spinner-rotation', '0deg');
+  scrollSpinner.style.setProperty('--spinner-halo-scale', '.72');
+  scrollSpinner.style.setProperty('--spinner-opacity', '0');
+
+  addEventListener('wheel', (event) => {
+    wheelDelta = event.deltaY;
+    kickSpinner();
+  }, { passive: true });
+  addEventListener('scroll', kickSpinner, { passive: true });
+  kickSpinner();
+}
+
+/* ── 1 · HERO SLIDESHOW ─────────────────────────────────── */
+const slidesEl = document.getElementById('hero-slides');
+HERO_IMAGES.forEach((img, i) => {
+  const el = new Image();
+  el.className = 'hero-slide' + (i === 0 ? ' active' : '');
+  el.alt = ''; el.decoding = 'async';
+  if (i > 0) el.loading = 'lazy';
+  el.src = img.src;
+  el.onerror = () => { el.onerror = null; el.src = placeholder(i + 1); };
+  slidesEl.appendChild(el);
+});
+let slide = 0;
+if (!prefersReduced) setInterval(() => {
+  const slides = slidesEl.children;
+  slides[slide].classList.remove('active');
+  slide = (slide + 1) % slides.length;
+  slides[slide].classList.add('active');
+}, 6000);
+
+/* ── 2 · HERO PARALLAX TILT ─────────────────────────────── */
+const heroInner = document.getElementById('hero-inner');
+(function tiltLoop() {
+  pointer.px += (pointer.x - pointer.px) * 0.06;
+  pointer.py += (pointer.y - pointer.py) * 0.06;
+  if (!prefersReduced) {
+    heroInner.style.transform =
+      `rotateY(${pointer.px * 3.5}deg) rotateX(${-pointer.py * 3.5}deg) translate3d(${pointer.px * 10}px, ${pointer.py * 8}px, 0)`;
+    slidesEl.style.transform = `translate3d(${pointer.px * -14}px, ${pointer.py * -10}px, 0) scale(1.04)`;
+  }
+  requestAnimationFrame(tiltLoop);
+})();
+
+/* ── 3 · THREE.JS SCENES — hero particles + product polygon ─ */
+{
+  const canvas = document.getElementById('hero-3d');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+  camera.position.z = 8;
+
+  const N = 720;
+  const pos = new Float32Array(N * 3);
+  const phase = new Float32Array(N);
+  const rad = new Float32Array(N);
+  const drift = new Float32Array(N);
+  const life = new Float32Array(N);
+  const age = new Float32Array(N);
+  const size = new Float32Array(N);
+
+  function respawnParticle(i, initial = false) {
+    phase[i] = Math.random() * Math.PI * 2;
+    rad[i] = 2.4 + Math.random() * 5.8;
+    drift[i] = (Math.random() - 0.5) * 0.28;
+    life[i] = 2.8 + Math.random() * 4.8;
+    age[i] = initial ? Math.random() * life[i] : 0;
+    size[i] = 0.12 + Math.random() * 0.16;
+    pos[i * 3] = (Math.random() - 0.5) * 0.4;
+    pos[i * 3 + 1] = (Math.random() - 0.5) * 7;
+    pos[i * 3 + 2] = -2 + Math.random() * 0.4;
+  }
+
+  for (let i = 0; i < N; i++) respawnParticle(i, true);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aAge', new THREE.BufferAttribute(age, 1));
+  geo.setAttribute('aLife', new THREE.BufferAttribute(life, 1));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+
+  const pts = new THREE.Points(geo, new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uColor: { value: new THREE.Color(0xffffff) },
+    },
+    vertexShader: `
+      attribute float aAge;
+      attribute float aLife;
+      attribute float aSize;
+      varying float vFade;
+      void main() {
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        float lifePct = clamp(aAge / aLife, 0.0, 1.0);
+        float fadeIn = smoothstep(0.0, 0.14, lifePct);
+        float fadeOut = 1.0 - smoothstep(0.72, 1.0, lifePct);
+        vFade = fadeIn * fadeOut;
+        gl_PointSize = aSize * mix(4.0, 1.6, lifePct) * (180.0 / max(1.0, -mvPosition.z));
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      uniform vec3 uColor;
+      varying float vFade;
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float d = length(uv);
+        float core = smoothstep(0.5, 0.0, d);
+        float glow = smoothstep(0.5, 0.15, d);
+        float alpha = (core * 0.9 + glow * 0.35) * vFade;
+        if (alpha <= 0.001) discard;
+        gl_FragColor = vec4(uColor, alpha * 0.42);
+      }
+    `,
+  }));
+  scene.add(pts);
+
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = canvas.parentElement;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  addEventListener('resize', resize, { passive: true });
+
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const t = clock.getElapsedTime();
+    const p = geo.attributes.position.array;
+    for (let i = 0; i < N; i++) {
+      age[i] += 0.012 + (i % 7) * 0.001;
+      if (age[i] >= life[i]) respawnParticle(i, false);
+
+      const lifePct = age[i] / life[i];
+      const a = phase[i] + t * (0.18 + (i % 5) * 0.018);
+      const radius = rad[i] * (0.22 + lifePct * 0.78);
+      const swirl = Math.sin(t * 0.28 + phase[i]) * 0.12;
+
+      p[i * 3] = Math.cos(a + swirl) * radius + pointer.px * 0.7;
+      p[i * 3 + 2] = Math.sin(a * 0.9) * radius * 0.42 - 2 - lifePct * 0.6;
+      p[i * 3 + 1] += drift[i] * 0.02 + Math.sin(t * 0.35 + i * 0.12) * 0.0008;
+    }
+    geo.attributes.aAge.needsUpdate = true;
+    geo.attributes.position.needsUpdate = true;
+    renderer.render(scene, camera);
+  });
+  if (prefersReduced) renderer.setAnimationLoop(null), renderer.render(scene, camera);
+}
+
+{
+  const canvas = document.getElementById('feature-3d');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+  camera.position.z = 8;
+
+  const core = new THREE.Group();
+  core.add(new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.9, 0),
+    new THREE.MeshBasicMaterial({ color: 0xe5e8ef, wireframe: true, transparent: true, opacity: 0.5 })
+  ));
+  core.add(new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.45, 1),
+    new THREE.MeshBasicMaterial({ color: 0xb5bcc9, wireframe: true, transparent: true, opacity: 0.18 })
+  ));
+  scene.add(core);
+
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = canvas.parentElement;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    core.position.x = w > 760 ? 2.6 : 0;
+  }
+  resize();
+  addEventListener('resize', resize, { passive: true });
+
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const t = clock.getElapsedTime();
+    core.rotation.y = t * 0.25 + pointer.px * 0.6;
+    core.rotation.x = t * 0.12 - pointer.py * 0.5;
+    renderer.render(scene, camera);
+  });
+  if (prefersReduced) renderer.setAnimationLoop(null), renderer.render(scene, camera);
+}
+
+/* ── 4 · GLSL SHADER DIVIDER — flowing ink / speed lines ── */
+{
+  const canvas = document.getElementById('shader-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const uniforms = {
+    uTime:  { value: 0 },
+    uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+    uRes:   { value: new THREE.Vector2(1, 1) },
+  };
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: `void main(){ gl_Position = vec4(position,1.0); }`,
+    fragmentShader: `
+      precision highp float;
+      uniform float uTime; uniform vec2 uMouse; uniform vec2 uRes;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      float noise(vec2 p){
+        vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+        return mix(mix(hash(i), hash(i+vec2(1,0)), f.x),
+                   mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+      }
+      float fbm(vec2 p){ float v=0.0, a=0.5;
+        for(int i=0;i<5;i++){ v += a*noise(p); p *= 2.03; a *= 0.5; } return v; }
+      void main(){
+        vec2 uv = gl_FragCoord.xy / uRes;
+        vec2 p = uv * vec2(uRes.x/uRes.y, 1.0);
+        float t = uTime * 0.12;
+        // wind-swept ink: stretched fbm = manga speed lines
+        vec2 q = vec2(fbm(p*vec2(1.4,4.0) + t), fbm(p*vec2(1.4,4.0) - t*0.7));
+        float ink = fbm(p*vec2(2.2,7.0) + q*1.8 + vec2(t*2.0, 0.0));
+        float lines = smoothstep(0.42, 0.58, ink);
+        // cursor gust
+        float d = distance(uv, uMouse);
+        float gust = exp(-d*d*9.0) * 0.5;
+        vec3 base = vec3(0.02, 0.024, 0.04);
+        vec3 inkCol = mix(base, vec3(0.92,0.95,1.0), lines*0.16 + gust*ink*0.9);
+        inkCol += vec3(0.86,0.89,0.94) * gust * 0.35;          // monochrome gust core
+        inkCol += vec3(0.70,0.74,0.82) * exp(-d*d*30.0)*0.25; // silver spark
+        float fade = smoothstep(0.0,0.16,uv.y) * smoothstep(1.0,0.84,uv.y);
+        gl_FragColor = vec4(mix(base, inkCol, fade), 1.0);
+      }`,
+  })));
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = canvas.parentElement;
+    renderer.setSize(w, h, false);
+    uniforms.uRes.value.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
+  }
+  resize(); addEventListener('resize', resize, { passive: true });
+  canvas.parentElement.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect();
+    uniforms.uMouse.value.set((e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height);
+  }, { passive: true });
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => { uniforms.uTime.value = clock.getElapsedTime(); renderer.render(scene, camera); });
+  if (prefersReduced) { uniforms.uTime.value = 20; renderer.render(scene, camera); renderer.setAnimationLoop(null); }
+}
+
+/* ── 5 · GALLERY BUILD ──────────────────────────────────── */
+const grid = document.getElementById('gallery-grid');
+if (grid) {
+  HERO_IMAGES.forEach((img, i) => {
+    const fig = document.createElement('figure');
+    fig.className = 'tile reveal';
+    const el = new Image();
+    el.src = img.src; el.alt = img.title; el.loading = 'lazy'; el.decoding = 'async';
+    el.onerror = () => { el.onerror = null; el.src = placeholder(i + 1); };
+    const cap = document.createElement('figcaption');
+    cap.textContent = img.caption;
+    fig.append(el, cap);
+    grid.appendChild(fig);
+  });
+}
+
+/* ── 6 · CARD SPOTLIGHT (mouse-follow glow) ─────────────── */
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }, { passive: true });
+});
+
+/* ── 8 · NAV + SCROLL ANIMATIONS (GSAP) ─────────────────── */
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 40), { passive: true });
+
+function initScroll() {
+  if (!window.gsap) { // graceful fallback if CDN blocked
+    document.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    gsap.to(el, {
+      opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: (i % 4) * 0.08,
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+    });
+  });
+  gsap.fromTo('#hero-inner > *', { opacity: 0, y: 36 },
+    { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: 'power3.out', delay: 0.2 });
+}
+if (document.readyState === 'complete') initScroll();
+else addEventListener('load', initScroll);
+
+/* ── 9 · MODALS (click-through) ─────────────────────────── */
+const modalOpeners = document.querySelectorAll('[data-open]');
+const modalClosers = document.querySelectorAll('[data-close-modal]');
+const modals = document.querySelectorAll('.modal');
+
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(modal) {
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  if (!document.querySelector('.modal.open')) document.body.style.overflow = '';
+}
+
+modalOpeners.forEach((el) => {
+  el.addEventListener('click', (e) => {
+    e.preventDefault();
+    const id = el.getAttribute('data-open');
+    if (id) openModal(id);
+  });
+});
+
+modalClosers.forEach((btn) => {
+  btn.addEventListener('click', () => closeModal(btn.closest('.modal')));
+});
+
+modals.forEach((modal) => {
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal(modal);
+  });
+});
+
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.modal.open').forEach((m) => closeModal(m));
+});
+
+/* click-through stepper */
+const steps = [
+  {
+    title: 'Open Clean Sweep Popup',
+    copy: 'This simulator mirrors popup/popup.html: Clean Now, frequency pills, overview metrics, and View Cookies entry.',
+    evidence: 'Evidence: popup/popup.html and popup/popup.js (refreshUI, FREQS)',
+    ui: {
+      popupActive: true,
+      cookiesActive: false,
+      freqIndex: 0,
+      cleaning: false,
+      lastCleaned: 'Never',
+      nextScheduled: 'Not Set',
+      totalDeleted: '0',
+      cookieStatus: '',
+      stats: { attempted: 0, succeeded: 0, failed: 0, retried: 0 },
+      focus: ['#sim-frequency-pills', '#sim-clean-button'],
+    },
+  },
+  {
+    title: 'Set Cleanup Schedule',
+    copy: 'Pick a pill to trigger setFrequency. UI flips active state immediately, then refreshes from stored settings.',
+    evidence: 'Evidence: popup/popup.js (setActivePill + setFrequency message)',
+    ui: {
+      popupActive: true,
+      cookiesActive: false,
+      freqIndex: 3,
+      cleaning: false,
+      lastCleaned: 'Never',
+      nextScheduled: 'Today, 2:00 PM',
+      totalDeleted: '0',
+      cookieStatus: '',
+      stats: { attempted: 0, succeeded: 0, failed: 0, retried: 0 },
+      focus: ['#sim-frequency-pills', '[data-index="3"]'],
+    },
+  },
+  {
+    title: 'Run Clean Now',
+    copy: 'Click Clean Now to send deleteNow. The button enters a temporary Cleaning… state, then metrics refresh.',
+    evidence: 'Evidence: popup/popup.js (delete-now-button click handler)',
+    ui: {
+      popupActive: true,
+      cookiesActive: false,
+      freqIndex: 3,
+      cleaning: false,
+      lastCleaned: 'Just Now',
+      nextScheduled: 'Today, 3:00 PM',
+      totalDeleted: '184',
+      cookieStatus: '',
+      stats: { attempted: 0, succeeded: 0, failed: 0, retried: 0 },
+      focus: ['#sim-clean-button', '#sim-last-cleaned', '#sim-total-deleted'],
+    },
+  },
+  {
+    title: 'Open Cookie Manager',
+    copy: 'View Cookies opens cookies/cookies.html, where Select All, Delete Selected, search, and diagnostics are available.',
+    evidence: 'Evidence: popup/popup.js (setupCookieViewer) + cookies/cookies.html',
+    ui: {
+      popupActive: false,
+      cookiesActive: true,
+      freqIndex: 3,
+      cleaning: false,
+      lastCleaned: 'Just Now',
+      nextScheduled: 'Today, 3:00 PM',
+      totalDeleted: '184',
+      cookieStatus: 'Loaded 312 cookies across 42 domains.',
+      stats: { attempted: 0, succeeded: 0, failed: 0, retried: 0 },
+      focus: ['#sim-view-cookies', '#sim-delete-selected'],
+    },
+  },
+  {
+    title: 'Bulletproof Deletion and Verification',
+    copy: 'Delete Selected runs layered removal + verification flow and reports Attempted / Succeeded / Failed / Retried.',
+    evidence: 'Evidence: cookies/cookies.js (deleteCookieWithRetry, verifyCookieDeletion, emergencyDomainCleanup)',
+    ui: {
+      popupActive: false,
+      cookiesActive: true,
+      freqIndex: 3,
+      cleaning: false,
+      lastCleaned: 'Just Now',
+      nextScheduled: 'Today, 3:00 PM',
+      totalDeleted: '184',
+      cookieStatus: 'Delete run complete: 8 attempted, 7 succeeded, 1 failed, 3 retried.',
+      stats: { attempted: 8, succeeded: 7, failed: 1, retried: 3 },
+      focus: ['#sim-delete-selected', '#sim-deletion-stats'],
+    },
+  },
+];
+
+const stepKicker = document.getElementById('step-kicker');
+const stepTitle = document.getElementById('step-title');
+const stepCopy = document.getElementById('step-copy');
+const stepEvidence = document.getElementById('step-evidence');
+const stepPrev = document.getElementById('step-prev');
+const stepNext = document.getElementById('step-next');
+
+const simPopupWindow = document.getElementById('sim-popup-window');
+const simCookiesWindow = document.getElementById('sim-cookies-window');
+const simPills = document.querySelectorAll('#sim-frequency-pills .sim-pill');
+const simCleanButton = document.getElementById('sim-clean-button');
+const simViewCookies = document.getElementById('sim-view-cookies');
+const simDeleteSelected = document.getElementById('sim-delete-selected');
+const simLastCleaned = document.getElementById('sim-last-cleaned');
+const simNextScheduled = document.getElementById('sim-next-scheduled');
+const simTotalDeleted = document.getElementById('sim-total-deleted');
+const simCookieStatus = document.getElementById('sim-cookie-status');
+const simStatAttempted = document.getElementById('sim-stat-attempted');
+const simStatSucceeded = document.getElementById('sim-stat-succeeded');
+const simStatFailed = document.getElementById('sim-stat-failed');
+const simStatRetried = document.getElementById('sim-stat-retried');
+let stepIndex = 0;
+
+function applyUiState(ui) {
+  if (!ui) return;
+
+  simPopupWindow?.classList.toggle('active', !!ui.popupActive);
+  simCookiesWindow?.classList.toggle('active', !!ui.cookiesActive);
+
+  simPills.forEach((pill, i) => {
+    pill.classList.toggle('active', i === ui.freqIndex);
+  });
+
+  if (simCleanButton) {
+    simCleanButton.disabled = !!ui.cleaning;
+    simCleanButton.textContent = ui.cleaning ? 'Cleaning…' : 'Clean Now';
+  }
+
+  if (simLastCleaned) simLastCleaned.textContent = ui.lastCleaned;
+  if (simNextScheduled) simNextScheduled.textContent = ui.nextScheduled;
+  if (simTotalDeleted) simTotalDeleted.textContent = ui.totalDeleted;
+
+  if (simCookieStatus) {
+    simCookieStatus.textContent = ui.cookieStatus;
+    simCookieStatus.classList.toggle('hidden', !ui.cookieStatus);
+  }
+
+  if (simStatAttempted) simStatAttempted.textContent = String(ui.stats?.attempted ?? 0);
+  if (simStatSucceeded) simStatSucceeded.textContent = String(ui.stats?.succeeded ?? 0);
+  if (simStatFailed) simStatFailed.textContent = String(ui.stats?.failed ?? 0);
+  if (simStatRetried) simStatRetried.textContent = String(ui.stats?.retried ?? 0);
+
+  document.querySelectorAll('.sim-focus').forEach((el) => el.classList.remove('sim-focus'));
+  (ui.focus || []).forEach((selector) => {
+    document.querySelector(selector)?.classList.add('sim-focus');
+  });
+}
+
+function renderStep() {
+  const step = steps[stepIndex];
+  stepKicker.textContent = `Step ${stepIndex + 1} of ${steps.length}`;
+  stepTitle.textContent = step.title;
+  stepCopy.textContent = step.copy;
+  stepEvidence.textContent = step.evidence;
+  applyUiState(step.ui);
+  stepPrev.disabled = stepIndex === 0;
+  stepNext.disabled = stepIndex === steps.length - 1;
+}
+
+if (stepPrev && stepNext) {
+  stepPrev.addEventListener('click', () => {
+    if (stepIndex === 0) return;
+    stepIndex -= 1;
+    renderStep();
+  });
+
+  stepNext.addEventListener('click', () => {
+    if (stepIndex >= steps.length - 1) return;
+    stepIndex += 1;
+    renderStep();
+  });
+
+  simPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const index = Number.parseInt(pill.dataset.index || '0', 10);
+      const next = Math.max(0, Math.min(index, 6));
+      steps[1].ui.freqIndex = next;
+      if (stepIndex < 1) stepIndex = 1;
+      renderStep();
+    });
+  });
+
+  simCleanButton?.addEventListener('click', () => {
+    if (simCleanButton.disabled) return;
+    const cleanStep = steps[2].ui;
+    cleanStep.cleaning = true;
+    if (stepIndex < 2) stepIndex = 2;
+    renderStep();
+
+    setTimeout(() => {
+      cleanStep.cleaning = false;
+      cleanStep.lastCleaned = 'Just Now';
+      cleanStep.totalDeleted = '184';
+      cleanStep.nextScheduled = 'Today, 3:00 PM';
+      renderStep();
+    }, 650);
+  });
+
+  simViewCookies?.addEventListener('click', () => {
+    if (stepIndex < 3) stepIndex = 3;
+    renderStep();
+  });
+
+  simDeleteSelected?.addEventListener('click', () => {
+    if (stepIndex < 4) stepIndex = 4;
+    renderStep();
+  });
+
+  renderStep();
+}
+</script>
+</body>
+</html>
